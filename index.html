@@ -41,23 +41,9 @@ html,body{overscroll-behavior:none;touch-action:none}
 #pad{grid-template-columns:repeat(3,48px);gap:4px}
 #pad button{width:48px;height:48px;font-size:16px}
 }
-#intro{position:fixed;inset:0;z-index:20;display:grid;place-items:center;text-align:center;touch-action:none;background:rgba(10,15,28,.75);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);transition:opacity 1.6s ease,backdrop-filter 1.6s ease,-webkit-backdrop-filter 1.6s ease}
-#intro.out{opacity:0;-webkit-backdrop-filter:blur(0);backdrop-filter:blur(0);pointer-events:none}
-#intro>div{grid-area:1/1;padding:0 14px;font-family:'Avenir Next','Helvetica Neue',system-ui,sans-serif;line-height:1.2}
-#old{font-size:clamp(28px,7vw,68px);font-weight:600;letter-spacing:.02em;white-space:nowrap;color:#fff;opacity:0;transition:opacity .8s ease,transform .8s ease}
-#old .name{position:relative;display:inline-flex;align-items:center;white-space:nowrap;line-height:1}
-#old b{color:#ef4444;font-weight:600}
-#slash{position:absolute;left:-2%;top:52%;width:104%;height:4px;background:#ef4444;transform:translateY(-50%) scaleX(0);transform-origin:left;transition:transform 1s cubic-bezier(.45,0,.55,1)}
-#new{visibility:hidden;opacity:0;transform:scale(1);transition:opacity 1s ease-out,transform 1s ease-out}
-#new h2{margin:0;font:400 clamp(32px,7.5vw,76px)/1.2 Didot,'Bodoni 72',Georgia,serif;letter-spacing:.04em;background:linear-gradient(100deg,#fff 10%,#e9cf8a 40%,#b8934a 60%,#f8ecc4 80%,#fff);-webkit-background-clip:text;background-clip:text;color:transparent}
-#new i{display:block;width:120px;height:1px;margin:18px auto 0;background:linear-gradient(90deg,transparent,#d9b96a,transparent)}
 </style>
 </head>
 <body>
-<div id="intro" role="dialog" aria-label="Intro">
-<div id="old"><span class="name"><span><b>Bhardwaj's</b> House</span><i id="slash"></i></span></div>
-<div id="new"><h2>The Sharma's House</h2><i></i></div>
-</div>
 <h1>30 × 60 ft residence<small>Click a floor or label to focus, drag to rotate, pinch to zoom</small></h1>
 <div id="pad"><span></span><button data-k="KeyW" aria-label="Forward">▲</button><span></span><button data-k="ArrowLeft" aria-label="Turn left">◀</button><button data-k="KeyS" aria-label="Back">▼</button><button data-k="ArrowRight" aria-label="Turn right">▶</button></div>
 <div id="cross"></div><div id="tip"></div>
@@ -787,15 +773,6 @@ document.querySelectorAll('#pad button').forEach(b=>{const k=b.dataset.k,set=v=>
   b.addEventListener('contextmenu',e=>e.preventDefault())});
 const liftPad=()=>$('pad').style.bottom=`calc(${$('ui').offsetHeight+12}px + env(safe-area-inset-bottom,0px))`;
 addEventListener('resize',liftPad);liftPad();
-// architectural intro: name, strike-through, fade, reveal
-{const box=$('intro'),old=$('old'),next=$('new'),timers=[],at=(ms,f)=>timers.push(setTimeout(f,ms));
- ctl.autoRotate=!matchMedia('(prefers-reduced-motion: reduce)').matches;ctl.autoRotateSpeed=.5;
- let gone=false;const done=()=>{if(gone)return;gone=true;timers.forEach(clearTimeout);box.classList.add('out');setTimeout(()=>{box.remove();ctl.autoRotate=false;showHint()},1700)};
- at(50,()=>old.style.opacity=1);
- at(1800,()=>$('slash').style.transform='translateY(-50%) scaleX(1)');
- at(3400,()=>{old.style.opacity=0;old.style.transform='translateY(15px)'});
- at(4200,()=>{old.style.visibility='hidden';next.style.visibility='visible';next.style.opacity=1;next.style.transform='scale(1.03)';at(1300,done)});
-}
 const clock=new THREE.Clock();
 (function loop(){
   requestAnimationFrame(loop);
